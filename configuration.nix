@@ -178,6 +178,7 @@
   services.qbittorrent = {
     enable = true;
     webuiPort = 22459;
+    torrentingPort = 48923;
     openFirewall= true;
     extraArgs = ["--confirm-legal-notice"];
   };
