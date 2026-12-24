@@ -33,6 +33,8 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  networking.nftables.enable = true;
+
   networking.interfaces.ens18.ipv4.addresses = [
     {
       address = "192.168.50.67";
@@ -111,6 +113,7 @@
     caesura
     gh
     git
+    nftables
     podman-compose
     trash-cli
     vim 
@@ -312,6 +315,32 @@
     openFirewall = true;
   };
 
+  services.anubis.instances.gitea = {
+    enable = true;
+    
+    settings = {
+      BIND_NETWORK = "tcp";
+      BIND = "0.0.0.0:8923";
+      CUSTOM_REAL_IP_HEADER = "CF-Connecting-IP";
+      METRICS_BIND_NETWORK = "tcp";
+      METRICS_BIND = "127.0.0.1:8924";
+      TARGET = "http://127.0.0.1:3333";
+      SERVE_ROBOTS_TXT = true;
+      OG_PASSTHROUGH = true;
+    };
+
+    policy = {
+      useDefaultBotRules = true;
+      extraBots = [
+        {
+          name = "git-http-clients";
+          user_agent_regex = "^git/.*";
+          action = "ALLOW";
+        }
+      ];
+    };
+  };
+
   # Open ports in the firewall.
   networking.firewall.allowedTCPPorts = [ 
     25580 
@@ -320,6 +349,11 @@
     80 
     8384
   ];
+  
+  networking.firewall.extraInputRules = ''
+    ip saddr 192.168.50.171 tcp dport 8923 accept
+  '';
+
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
